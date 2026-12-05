@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Konfigurasi rahasia Menumi (jangan di-commit)
+env.json
+android/key.properties
+*.jks
+*.keystore
