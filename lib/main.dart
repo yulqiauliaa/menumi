@@ -18,7 +18,7 @@ Future<void> main() async {
 
   await Supabase.initialize(
     url: AppConstants.supabaseUrl,
-    anonKey: AppConstants.supabaseAnonKey,
+    publishableKey: AppConstants.supabaseAnonKey,
   );
 
   final authProvider = AuthProvider(AuthService(Supabase.instance.client));
