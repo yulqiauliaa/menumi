@@ -12,6 +12,7 @@ import 'package:menumi/providers/auth_provider.dart';
 import 'package:menumi/screens/auth/auth_validators.dart';
 import 'package:menumi/screens/home/home_screen.dart';
 import 'package:menumi/screens/main_shell.dart';
+import 'package:menumi/screens/recipes/recipes_screen.dart';
 import 'package:menumi/widgets/menumi_logo.dart';
 
 class _FakeAuthProvider extends ChangeNotifier implements AuthProvider {
@@ -226,6 +227,62 @@ void main() {
         await tester.tap(find.byTooltip('Resep berikutnya'));
         await tester.pumpAndSettle();
         expect(find.text('Pasta Panggang Keju Tomat'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'RecipesScreen (Explore) mendukung search, chip tag, shortcut, grid 2 kolom & tap kartu',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: const RecipesScreen(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Bagian utama tampil sesuai Explore Page.png
+        expect(find.text('Makanan Diet'), findsOneWidget);
+        expect(find.text('Menu Kentang'), findsOneWidget);
+        expect(find.text('Menu Wortel'), findsOneWidget);
+        expect(find.text('Siap Masak dari\nBahanmu'), findsOneWidget);
+        expect(find.text('Cobain Bikin Snack Ini!'), findsOneWidget);
+        expect(find.text('Puding Coklat Rumahan'), findsOneWidget);
+
+        // Filter menggunakan chip tag
+        await tester.tap(find.text('Menu Kentang'));
+        await tester.pumpAndSettle();
+        expect(find.text('Sup Kentang Wortel Bening'), findsOneWidget);
+        expect(find.text('Puding Coklat Rumahan'), findsNothing);
+
+        // Reset filter
+        await tester.tap(find.text('Reset'));
+        await tester.pumpAndSettle();
+        expect(find.text('Cobain Bikin Snack Ini!'), findsOneWidget);
+
+        // Filter menggunakan shortcut lingkaran
+        await tester.tap(find.text('Cepat & Praktis\n(< 20 Menit)'));
+        await tester.pumpAndSettle();
+        expect(find.text('Puding Coklat Rumahan'), findsOneWidget);
+        expect(find.text('Pie Susu Lembut'), findsNothing);
+
+        await tester.tap(find.text('Reset'));
+        await tester.pumpAndSettle();
+
+        // Filter menggunakan search bar lokal
+        await tester.enterText(find.byType(TextField), 'Tempe');
+        await tester.pumpAndSettle();
+        expect(find.text('Tempe Bacem Manis'), findsOneWidget);
+        expect(find.text('Puding Coklat Rumahan'), findsNothing);
+
+        // Tap kartu resep membuka preview bottom sheet secara aman
+        await tester.ensureVisible(find.text('Tempe Bacem Manis'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tempe Bacem Manis'));
+        await tester.pumpAndSettle();
+        expect(find.text('Bahan Utama (Preview)'), findsOneWidget);
+        await tester.tap(find.text('Tutup'));
+        await tester.pumpAndSettle();
       },
     );
   });
