@@ -1,7 +1,38 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import 'package:menumi/core/constants.dart';
+import 'package:menumi/core/theme.dart';
 import 'package:menumi/models/pantry_item.dart';
+import 'package:menumi/providers/auth_provider.dart';
 import 'package:menumi/screens/auth/auth_validators.dart';
+import 'package:menumi/screens/home/home_screen.dart';
+import 'package:menumi/screens/main_shell.dart';
+import 'package:menumi/widgets/menumi_logo.dart';
+
+class _FakeAuthProvider extends ChangeNotifier implements AuthProvider {
+  @override
+  String get displayName => 'Wahyu Bubut';
+
+  @override
+  String get email => 'wahyu.bubut@email.com';
+
+  @override
+  bool get isLoggedIn => true;
+
+  @override
+  bool get isLoading => false;
+
+  @override
+  String? get errorMessage => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   group('AuthValidators', () {
@@ -37,5 +68,165 @@ void main() {
       );
       expect(item.quantityLabel, '5 butir');
     });
+  });
+
+  group('AppTheme Figma Palette', () {
+    test('menggunakan warna Maroon, Krem Hangat, dan Blush', () {
+      final theme = AppTheme.light;
+      expect(AppColors.primary, const Color(0xFF600008));
+      expect(AppColors.background, const Color(0xFFF5EBDC));
+      expect(AppColors.blush, const Color(0xFFECCAC5));
+      expect(theme.scaffoldBackgroundColor, AppColors.background);
+      expect(theme.colorScheme.primary, AppColors.primary);
+      expect(theme.cardTheme.color, AppColors.blush);
+    });
+  });
+
+  group('UI Components (Tahap 1 & 2)', () {
+    testWidgets('MenumiLogo merender aset logo.svg', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: Center(child: MenumiLogo())),
+        ),
+      );
+      expect(find.byType(SvgPicture), findsOneWidget);
+    });
+
+    testWidgets(
+      'MainShell menampilkan urutan tab Figma: Home, Explore, Bahan, Jadwal, Profil',
+      (tester) async {
+        final router = GoRouter(
+          initialLocation: '/home',
+          routes: [
+            StatefulShellRoute.indexedStack(
+              builder: (context, state, shell) =>
+                  MainShell(navigationShell: shell),
+              branches: [
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(
+                      path: '/home',
+                      builder: (_, _) => const Center(child: Text('TAB_HOME')),
+                    ),
+                  ],
+                ),
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(
+                      path: '/recipes',
+                      builder: (_, _) =>
+                          const Center(child: Text('TAB_EXPLORE')),
+                    ),
+                  ],
+                ),
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(
+                      path: '/ingredients',
+                      builder: (_, _) =>
+                          const Center(child: Text('TAB_BAHAN')),
+                    ),
+                  ],
+                ),
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(
+                      path: '/meal-plan',
+                      builder: (_, _) =>
+                          const Center(child: Text('TAB_JADWAL')),
+                    ),
+                  ],
+                ),
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(
+                      path: '/profile',
+                      builder: (_, _) =>
+                          const Center(child: Text('TAB_PROFIL')),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: router,
+            builder: (context, child) {
+              // ignore: deprecated_member_use
+              return MaterialUiCompatibilityBridge(child: child!);
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('TAB_HOME'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Explore'));
+        await tester.pumpAndSettle();
+        expect(find.text('TAB_EXPLORE'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Bahan'));
+        await tester.pumpAndSettle();
+        expect(find.text('TAB_BAHAN'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Jadwal'));
+        await tester.pumpAndSettle();
+        expect(find.text('TAB_JADWAL'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Profil'));
+        await tester.pumpAndSettle();
+        expect(find.text('TAB_PROFIL'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'HomeScreen menampilkan layout Figma dummy tanpa empty state kosong',
+      (tester) async {
+        await initializeDateFormatting('id_ID');
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider<AuthProvider>(
+            create: (_) => _FakeAuthProvider(),
+            child: MaterialApp(
+              theme: AppTheme.light,
+              home: const HomeScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Wahyu Bubut'), findsOneWidget);
+        expect(find.text('Mau Makan Apa Hari Ini?'), findsOneWidget);
+        expect(find.text('Ayam Pulen Chicken Bumbu'), findsOneWidget);
+        expect(find.text('Lihat Rencana Makanmu Hari ini!'), findsOneWidget);
+        expect(find.text('12.00'), findsOneWidget);
+        expect(
+          find.textContaining('Ringkasan menu hari ini dan rekomendasi resep'),
+          findsNothing,
+        );
+
+        // Scroll ke bawah untuk memastikan banner koleksi tampil tanpa overflow
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Cuma Punya Nasi? Lihat 10 Resep Ini!'),
+          findsOneWidget,
+        );
+        expect(find.text('Top 10 Makanan Rendah Kalori!'), findsOneWidget);
+
+        // Uji tombol panah carousel untuk berpindah resep
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 500));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Resep berikutnya'));
+        await tester.pumpAndSettle();
+        expect(find.text('Pasta Panggang Keju Tomat'), findsOneWidget);
+      },
+    );
   });
 }
