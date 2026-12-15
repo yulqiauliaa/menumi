@@ -67,16 +67,16 @@ GoRouter createRouter(AuthProvider auth) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.ingredients,
-                builder: (context, state) => const IngredientsScreen(),
+                path: AppRoutes.recipes,
+                builder: (context, state) => const RecipesScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.recipes,
-                builder: (context, state) => const RecipesScreen(),
+                path: AppRoutes.ingredients,
+                builder: (context, state) => const IngredientsScreen(),
               ),
             ],
           ),

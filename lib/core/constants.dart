@@ -55,22 +55,32 @@ class AppConstants {
 class AppColors {
   AppColors._();
 
-  static const primary = Color(0xFF2E7D32);
-  static const secondary = Color(0xFFFFA726);
-  static const background = Color(0xFFF7F8F5);
-  static const surface = Colors.white;
-  static const textPrimary = Color(0xFF1F2A1F);
-  static const textSecondary = Color(0xFF6B756B);
-  static const error = Color(0xFFD32F2F);
-  static const border = Color(0xFFE0E4DC);
+  // Palet utama Figma MenuMi (Maroon - Krem Hangat - Blush)
+  static const primary = Color(0xFF600008); // Maroon utama
+  static const primaryDark = Color(0xFF470006); // Maroon gelap (header/pressed)
+  static const accent = Color(0xFFC31E39); // Aksen crimson/rose (border foto)
+  static const blush = Color(0xFFECCAC5); // Kartu pink pastel / blush
+  static const secondary = blush;
+  static const background = Color(0xFFF5EBDC); // Krem hangat (latar halaman)
+  static const navBackground = Color(0xFFF3E6D3); // Latar bottom navigation
+  static const surface = Colors.white; // Input field & pill tidak terpilih
+  static const chipDark = Color(0xFF3E3B3B); // Chip filter gelap (Figma)
+  static const textPrimary = Color(0xFF3B1215); // Teks utama harmonis maroon
+  static const textSecondary = Color(0xFF735B5B); // Teks sekunder / hint
+  static const error = Color(0xFFC62828); // Merah error / hapus akun
+  static const border = Color(0xFFD9B8B2); // Garis tepi lembut bernuansa blush
 }
 
 class AppSizes {
   AppSizes._();
 
+  static const paddingXS = 4.0;
   static const paddingS = 8.0;
   static const paddingM = 16.0;
   static const paddingL = 24.0;
-  static const radius = 12.0;
+  static const radiusS = 8.0;
+  static const radius = 14.0;
+  static const radiusL = 20.0;
+  static const radiusXL = 28.0;
   static const buttonHeight = 52.0;
 }
