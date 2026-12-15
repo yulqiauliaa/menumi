@@ -13,6 +13,7 @@ import 'package:menumi/screens/auth/auth_validators.dart';
 import 'package:menumi/screens/home/home_screen.dart';
 import 'package:menumi/screens/ingredients/ingredients_screen.dart';
 import 'package:menumi/screens/main_shell.dart';
+import 'package:menumi/screens/meal_plan/meal_plan_screen.dart';
 import 'package:menumi/screens/recipes/recipes_screen.dart';
 import 'package:menumi/widgets/menumi_logo.dart';
 
@@ -364,6 +365,58 @@ void main() {
         );
         expect(find.text('Yang Anda Bisa Buat'), findsOneWidget);
         expect(find.text('Nasi Goreng Telur'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'MealPlanScreen mendukung pilih hari, tambah menu dummy & hapus item',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: const MealPlanScreen(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Header & data awal Sab 12 Desember 2026 sesuai Jadwal Page.png
+        expect(find.text('Rencana Makan'), findsOneWidget);
+        expect(find.text('Desember 2026'), findsOneWidget);
+        expect(find.text('Sarapan'), findsOneWidget);
+        expect(find.text('Nasi Goreng Telur'), findsOneWidget);
+        expect(find.text('08.00'), findsOneWidget);
+        expect(find.text('Makan Siang'), findsOneWidget);
+        expect(find.text('Ayam Pulen Chicken Bumbu'), findsOneWidget);
+        expect(find.text('12.30'), findsOneWidget);
+
+        // Scroll ke slot kosong Makan Malam dan tambah menu lewat bottom sheet
+        await tester.scrollUntilVisible(
+          find.text('+ Tambah Menu Makan Malam'),
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text('+ Tambah Menu Makan Malam'));
+        await tester.pumpAndSettle();
+        expect(find.text('Tambah Menu Makan Malam'), findsOneWidget);
+
+        await tester.tap(find.text('Simpan'));
+        await tester.pumpAndSettle();
+        expect(find.text('+ Tambah Menu Makan Malam'), findsNothing);
+
+        // Hapus salah satu item di Sarapan → tombol + Tambah Menu Sarapan muncul
+        await tester.scrollUntilVisible(
+          find.byTooltip('Hapus Nasi Goreng Telur').first,
+          -250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.byTooltip('Hapus Nasi Goreng Telur').first);
+        await tester.pumpAndSettle();
+        expect(find.text('+ Tambah Menu Sarapan'), findsOneWidget);
+
+        // Pilih hari lain (Jum 11)
+        await tester.tap(find.text('Jum'));
+        await tester.pumpAndSettle();
+        expect(find.text('Omelette Sayur Keju'), findsOneWidget);
       },
     );
   });
