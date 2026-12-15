@@ -14,6 +14,7 @@ import 'package:menumi/screens/home/home_screen.dart';
 import 'package:menumi/screens/ingredients/ingredients_screen.dart';
 import 'package:menumi/screens/main_shell.dart';
 import 'package:menumi/screens/meal_plan/meal_plan_screen.dart';
+import 'package:menumi/screens/profile/profile_screen.dart';
 import 'package:menumi/screens/recipes/recipes_screen.dart';
 import 'package:menumi/widgets/menumi_logo.dart';
 
@@ -417,6 +418,70 @@ void main() {
         await tester.tap(find.text('Jum'));
         await tester.pumpAndSettle();
         expect(find.text('Omelette Sayur Keju'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'ProfileScreen menampilkan header, 2 kartu statistik, menu, Edit Profil, Tentang, Logout & Hapus Akun',
+      (tester) async {
+        await tester.pumpWidget(
+          ChangeNotifierProvider<AuthProvider>(
+            create: (_) => _FakeAuthProvider(),
+            child: MaterialApp(
+              theme: AppTheme.light,
+              home: const ProfileScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Header & 2 kartu statistik
+        expect(find.text('Wahyu Bubut'), findsOneWidget);
+        expect(find.text('wahyu.bubut@email.com'), findsOneWidget);
+        expect(find.text('12'), findsOneWidget);
+        expect(find.text('Bahan Tersedia'), findsOneWidget);
+        expect(find.text('5'), findsOneWidget);
+        expect(find.text('Menu Terjadwal'), findsOneWidget);
+
+        // Uji Edit Profil secara lokal
+        await tester.tap(find.text('Edit Profil'));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Nama Tampilan'),
+          'Salman Hadi',
+        );
+        await tester.tap(find.text('Simpan'));
+        await tester.pumpAndSettle();
+        expect(find.text('Salman Hadi'), findsOneWidget);
+
+        // Uji Tentang Aplikasi dialog
+        await tester.tap(find.text('Tentang Aplikasi'));
+        await tester.pumpAndSettle();
+        expect(find.text('Versi 1.0.0'), findsOneWidget);
+        await tester.tap(find.text('Tutup'));
+        await tester.pumpAndSettle();
+
+        // Tunggu SnackBar dari Edit Profil hilang sebelum menekan tombol di bawah
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+
+        // Uji dialog Logout & Hapus Akun terbuka aman
+        await tester.scrollUntilVisible(
+          find.text('Hapus Akun'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text('Keluar (Logout)'));
+        await tester.pumpAndSettle();
+        expect(find.text('Keluar?'), findsOneWidget);
+        await tester.tap(find.text('Batal'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Hapus Akun'));
+        await tester.pumpAndSettle();
+        expect(find.text('Hapus akun permanen?'), findsOneWidget);
+        await tester.tap(find.text('Batal'));
+        await tester.pumpAndSettle();
       },
     );
   });
