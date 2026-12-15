@@ -11,6 +11,7 @@ import 'package:menumi/models/pantry_item.dart';
 import 'package:menumi/providers/auth_provider.dart';
 import 'package:menumi/screens/auth/auth_validators.dart';
 import 'package:menumi/screens/home/home_screen.dart';
+import 'package:menumi/screens/ingredients/ingredients_screen.dart';
 import 'package:menumi/screens/main_shell.dart';
 import 'package:menumi/screens/recipes/recipes_screen.dart';
 import 'package:menumi/widgets/menumi_logo.dart';
@@ -283,6 +284,86 @@ void main() {
         expect(find.text('Bahan Utama (Preview)'), findsOneWidget);
         await tester.tap(find.text('Tutup'));
         await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'IngredientsScreen mendukung header total, filter, expand, CRUD lokal & Yang Anda Bisa Buat',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: const IngredientsScreen(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Header & daftar awal 5 bahan + tombol Selengkapnya (7 bahan lainnya)
+        expect(find.text('Bahan Saya'), findsOneWidget);
+        expect(find.text('Total 12 bahan tersedia'), findsOneWidget);
+        expect(find.text('Telur Ayam'), findsOneWidget);
+
+        // Expand daftar bahan
+        await tester.scrollUntilVisible(
+          find.text('Selengkapnya (7 bahan lainnya)'),
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Selengkapnya (7 bahan lainnya)'), findsOneWidget);
+        await tester.tap(find.text('Selengkapnya (7 bahan lainnya)'));
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('Tampilkan lebih sedikit'),
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Tampilkan lebih sedikit'), findsOneWidget);
+
+        // Kembali ke atas lalu filter kategori Protein
+        await tester.scrollUntilVisible(
+          find.text('Protein'),
+          -300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text('Protein'));
+        await tester.pumpAndSettle();
+        expect(find.text('Dada Ayam'), findsOneWidget);
+        expect(find.text('Nasi Putih'), findsNothing);
+
+        // Kembali ke Semua & uji tambah bahan via FAB '+'
+        await tester.tap(find.text('Semua'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Tambah bahan'));
+        await tester.pumpAndSettle();
+        expect(find.text('Tambah Bahan'), findsOneWidget);
+
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Nama Bahan'),
+          'Cabai Merah',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Jumlah'),
+          '6',
+        );
+        await tester.tap(find.text('Tambah'));
+        await tester.pumpAndSettle();
+        expect(find.text('Total 13 bahan tersedia'), findsOneWidget);
+        expect(find.text('Cabai Merah'), findsOneWidget);
+
+        // Uji hapus bahan secara lokal
+        await tester.tap(find.byTooltip('Hapus Cabai Merah'));
+        await tester.pumpAndSettle();
+        expect(find.text('Total 12 bahan tersedia'), findsOneWidget);
+
+        // Scroll ke bawah untuk memastikan section "Yang Anda Bisa Buat" tampil
+        await tester.scrollUntilVisible(
+          find.text('Nasi Goreng Telur'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Yang Anda Bisa Buat'), findsOneWidget);
+        expect(find.text('Nasi Goreng Telur'), findsOneWidget);
       },
     );
   });
